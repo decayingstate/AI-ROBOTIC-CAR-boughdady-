@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARC — Office Navigator</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#e8edf8;background:#0b1020;--panel:#141c31;--muted:#9aa8c3;--line:#283451;--accent:#7c9cff;--green:#39d98a}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1050px;margin:auto;padding:32px 22px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{font-weight:750;font-size:21px;letter-spacing:.02em}.badge{font-size:12px;color:#f0c674;background:#3b3018;padding:7px 11px;border-radius:999px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 12px}.hero p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;margin-top:24px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card h2{font-size:17px;margin:0 0 16px}.command{display:flex;gap:10px}.command input{flex:1;min-width:0;background:#0d1426;color:white;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}.btn{border:0;border-radius:10px;background:var(--accent);color:#071026;padding:0 18px;font-weight:700;cursor:pointer}.dest{display:flex;align-items:center;justify-content:space-between;background:#10182b;border:1px solid var(--line);padding:13px 14px;border-radius:12px;margin:9px 0}.dest button{background:#253454;border:1px solid #3a4c72;color:#dce6ff;padding:8px 11px;border-radius:8px;cursor:pointer}.status{display:flex;gap:9px;align-items:center}.dot{width:9px;height:9px;background:var(--green);border-radius:50%}.msg{min-height:24px;color:#c5d4f6;margin:14px 2px 0}.map{height:200px;border:1px dashed #405071;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:linear-gradient(135deg,#111a2e,#0e1628)}.footer{font-size:12px;color:var(--muted);margin-top:20px;line-height:1.5}@media(max-width:720px){.grid{grid-template-columns:1fr}.command{flex-direction:column}.command button{padding:13px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">◈ ARC <span class="muted">/ Office Navigator</span></div><div class="badge">DEMO · Robot disconnected</div></header>
+<section class="hero"><h1>Send the robot<br>to an office.</h1><p>Choose a saved destination or type a request. This demo does not control a robot yet.</p></section>
+<section class="grid">
+<article class="card"><h2>Destination command</h2><div class="command"><input id="q" placeholder="Try: Go to Office A" aria-label="Destination command"><button class="btn" onclick="go()">Find destination</button></div><div id="msg" class="msg" aria-live="polite">Enter an office name to preview the command.</div><h2 style="margin-top:22px">Saved destinations</h2><div id="destinations"></div></article>
+<article class="card"><h2>Robot status</h2><div class="status"><span class="dot"></span><span>Demo mode — no robot connection</span></div><p class="muted">When connected, this panel can show localization, LiDAR, and navigation status.</p><h2 style="margin-top:22px">Map preview</h2><div class="map">University map will appear here</div></article>
+</section>
+<p class="footer">Safety: destination requests are previews only. Live control requires a protected ROS connection, a verified map, obstacle checks, and a human-operated emergency stop.</p>
+</main>
+<script>
+const places=["Office A","Office B","Office C"];
+document.getElementById("destinations").innerHTML=places.map(p=>'<div class="dest"><span>'+p+'</span><button onclick="selectPlace(\''+p+'\')">Select</button></div>').join("");
+function selectPlace(p){document.getElementById("q").value="Go to "+p;go()}
+function go(){const q=document.getElementById("q").value.trim().toLowerCase();const p=places.find(x=>q.includes(x.toLowerCase()));document.getElementById("msg").textContent=p?"Demo preview: destination matched — "+p+". No command sent; robot is disconnected.":"I couldn't match that to a saved office. Try Office A, Office B, or Office C."}
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+</script></body></html>
