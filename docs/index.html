@@ -13,7 +13,7 @@
 <header class="top"><div class="brand">◈ ARC <span class="muted">/ Office Navigator</span></div><div class="badge">DEMO · Robot disconnected</div></header>
 <section class="hero"><h1>Send the robot<br>to an office.</h1><p>Choose a saved destination or type a request. This demo does not control a robot yet.</p></section>
 <section class="grid">
-<article class="card"><h2>Destination command</h2><div class="command"><input id="q" placeholder="Try: Go to Office A" aria-label="Destination command"><button class="btn" onclick="go()">Find destination</button></div><div id="msg" class="msg" aria-live="polite">Enter an office name to preview the command.</div><h2 style="margin-top:22px">Manual controller <span class="muted">(demo only)</span></h2>
+<article class="card"><h2>Destination command</h2><div class="command"><input id="q" placeholder="Try: Go to Office A" aria-label="Destination command"><button class="btn" onclick="go()">Find destination</button><button class="btn" type="button" onclick="startVoiceCommand()">🎙 Say destination</button></div><div id="msg" class="msg" aria-live="polite">Enter an office name to preview the command.</div><div id="voiceMsg" class="muted" aria-live="polite">Voice input is available in supported browsers.</div><h2 style="margin-top:22px">Manual controller <span class="muted">(demo only)</span></h2>
 <button class="btn" onclick="connectBridge()">Connect to Pi</button>
 <div class="pad"><button onclick="drive('forward')">▲</button><div><button onclick="drive('left')">◀</button><button class="stop" onclick="drive('stop')">■ STOP</button><button onclick="drive('right')">▶</button></div><button onclick="drive('backward')">▼</button></div>
 <div id="driveMsg" class="muted">Controller is preview-only; no robot command is sent.</div>
@@ -56,6 +56,25 @@ function publishTwist(a){
 }
 function drive(action){publishTwist(action);document.getElementById("driveMsg").textContent=ready?"Sent "+action+" command.":"Connect to Pi first."}
 
+function startVoiceCommand(){
+ const status=document.getElementById("voiceMsg");
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){status.textContent="Voice input is not supported in this browser. Try Chrome or Edge.";return}
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ status.textContent="Listening… say a destination such as “Go to Office A”.";
+ recognition.onresult=e=>{
+  const phrase=e.results[0][0].transcript.trim();
+  document.getElementById("q").value=phrase;
+  status.textContent="Heard: “"+phrase+"”";
+  go();
+ };
+ recognition.onerror=e=>{status.textContent="Voice input error: "+e.error+". Check microphone permission and try again."};
+ recognition.onend=()=>{if(status.textContent.startsWith("Listening"))status.textContent="No speech detected. Press the button and try again."};
+ recognition.start();
+}
 function go(){const q=document.getElementById("q").value.trim().toLowerCase();const p=places.find(x=>q.includes(x.toLowerCase()));document.getElementById("msg").textContent=p?"Demo preview: destination matched — "+p+". No command sent; robot is disconnected.":"I couldn't match that to a saved office. Try Office A, Office B, or Office C."}
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 </script></body></html>
