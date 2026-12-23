@@ -25,7 +25,36 @@
 const places=["Office A","Office B","Office C"];
 document.getElementById("destinations").innerHTML=places.map(p=>'<div class="dest"><span>'+p+'</span><button onclick="selectPlace(\''+p+'\')">Select</button></div>').join("");
 function selectPlace(p){document.getElementById("q").value="Go to "+p;go()}
-function drive(action){document.getElementById("driveMsg").textContent="Demo preview: "+action+" selected. No command sent; robot is disconnected."}
+let ws=null, ready=false, timer=null;
+function connectBridge(){
+ const status=document.getElementById("driveMsg");
+ try{
+  ws=new WebSocket("ws://192.168.45.65:8765",["foxglove.websocket.v1"]);
+  ws.binaryType="arraybuffer";
+  ws.onopen=()=>status.textContent="Connected; waiting for publish support.";
+  ws.onerror=()=>status.textContent="Connection failed. Check Pi bridge and same Wi-Fi.";
+  ws.onclose=()=>{ready=false;status.textContent="Disconnected from Pi."};
+  ws.onmessage=e=>{if(typeof e.data!=="string")return;let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.op==="serverInfo"){
+    if(!(m.capabilities||[]).includes("clientPublish")){status.textContent="Bridge does not allow browser publishing.";return}
+    ws.send(JSON.stringify({op:"advertise",channels:[{id:1,topic:"/cmd_vel",encoding:"cdr",schemaName:"geometry_msgs/msg/Twist"}]}));
+    ready=true;status.textContent="Connected. Hold a direction to move; release to stop.";
+   }
+  };
+ }catch(e){status.textContent="Connect failed: "+e.message}
+}
+function publishTwist(a){
+ if(!ready||!ws||ws.readyState!==WebSocket.OPEN)return;
+ let x=0,z=0;if(a==="forward")x=.15;if(a==="backward")x=-.15;if(a==="left")z=.5;if(a==="right")z=-.5;
+ const b=new ArrayBuffer(56),v=new DataView(b);
+ v.setUint8(0,0);v.setUint8(1,1);v.setUint8(2,0);v.setUint8(3,0);
+ v.setFloat64(8,x,true);v.setFloat64(16,0,true);v.setFloat64(24,0,true);
+ v.setFloat64(32,0,true);v.setFloat64(40,0,true);v.setFloat64(48,z,true);
+ const out=new ArrayBuffer(61),d=new DataView(out);d.setUint8(0,1);d.setUint32(1,1,true);
+ new Uint8Array(out,5).set(new Uint8Array(b));ws.send(out);
+}
+function drive(action){publishTwist(action);document.getElementById("driveMsg").textContent=ready?"Sent "+action+" command.":"Connect to Pi first."}
+connectBridge();
 function go(){const q=document.getElementById("q").value.trim().toLowerCase();const p=places.find(x=>q.includes(x.toLowerCase()));document.getElementById("msg").textContent=p?"Demo preview: destination matched — "+p+". No command sent; robot is disconnected.":"I couldn't match that to a saved office. Try Office A, Office B, or Office C."}
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 </script></body></html>
