@@ -1,8 +1,8 @@
-# ARC — Autonomous Robot Car
+# AI Robotic Car — ARC
 
-**ARC (Autonomous Robot Car)** is a university robotics project exploring a four-wheel robot that combines Arduino motor and encoder control, ROS 2, a 2D LiDAR, and an office-navigation dashboard.
+**ARC (AI Robotic Car)** is a university robotics project exploring an AI-assisted four-wheel robot that combines Arduino motor and encoder control, ROS 2, a 2D LiDAR, and an office-navigation dashboard.
 
-The project aims to map an indoor space and travel to saved destinations such as offices. This repository contains firmware and ROS 2 prototypes. The dashboard is a web prototype; the complete autonomous navigation workflow is not yet verified end to end.
+The project aims to use an AI command layer to interpret requests such as “go to Office 101” and connect those requests to indoor mapping and robot navigation. This repository contains firmware and ROS 2 prototypes. The AI command layer and complete office-navigation workflow are not yet integrated or verified end to end.
 
 > **Status:** Experimental and under active development. Components have been exercised separately, but a complete office-to-office run is not yet documented as verified.
 
@@ -11,7 +11,7 @@ The project aims to map an indoor space and travel to saved destinations such as
 | Component | Role | Current state |
 | --- | --- | --- |
 | Arduino firmware | Controls motors, reads four wheel encoders and an MPU6050 gyro, estimates motion, and prints USB serial telemetry | Sketch included; confirm board compatibility and pin mapping before upload |
-| ROS 2 package | C++ safety commander prototype using velocity, LiDAR, text commands, and Nav2 goals | Prototype source; launch, map, and configuration setup is still being integrated |
+| ROS 2 package | C++ safety commander prototype using velocity, LiDAR, text commands, and Nav2 goals | Prototype source; this is not an AI model, and launch, map, and configuration setup is still being integrated |
 | LiDAR | Provides ROS 2 LaserScan data on `/scan` | SLLidar/RPLIDAR A1 hardware has previously published scans in development |
 | Web dashboard | Office destination and manual-controller concept | GitHub Pages prototype; live robot control is experimental |
 | Raspberry Pi | Intended onboard ROS 2 computer | Deployment and startup process still needs to be finalized |
@@ -67,7 +67,7 @@ The firmware uses AVR-specific registers and interrupt vectors (`PINB`, `PIND`, 
 
 ## ROS 2 software
 
-The repository identifies a ROS 2 package named `arc_robot`. Its current C++ source, [`src/safety_commander_node.cpp`](src/safety_commander_node.cpp), is a prototype that:
+The repository identifies a ROS 2 package named `arc_robot`. Its current C++ source, [`src/safety_commander_node.cpp`](src/safety_commander_node.cpp), is a rule-based safety/navigation prototype, not an AI model. It:
 
 - Publishes velocity commands on `/cmd_vel`.
 - Reads LiDAR scans from `/scan` and stops manual forward or reverse motion when an obstacle is within its configured threshold.
@@ -86,7 +86,7 @@ The intended build environment is ROS 2 Jazzy with `colcon`. Add verified build 
 
 The site is in [`docs/index.html`](docs/index.html) and is published through GitHub Pages. It includes a destination-entry concept, sample saved offices, and a manual controller interface.
 
-The page is a prototype. It does not provide a complete navigation stack, user authentication, or a secure internet-facing robot connection. Its browser bridge settings must match the Pi and bridge on the local network. Do not expose an unauthenticated robot-control bridge to the public internet.
+The page is a prototype. It does not include an AI model or provide a complete navigation stack, user authentication, or a secure internet-facing robot connection. Its browser bridge settings must match the Pi and bridge on the local network. Do not expose an unauthenticated robot-control bridge to the public internet.
 
 ## Intended system flow
 
@@ -111,14 +111,14 @@ This is the target architecture, not a claim that every connection is integrated
 - Do not use the example office coordinates for real navigation without mapping and calibration.
 - A Pi's local IP address can change between networks.
 
-## Development roadmap
+## AI direction and development roadmap
 
 1. Confirm the Arduino board, motor-driver wiring, encoder pinout, and firmware behavior.
 2. Add and verify a ROS 2 serial bridge for Arduino commands and odometry.
 3. Add LiDAR, TF, mapping, localization, and Nav2 launch/configuration files.
 4. Record the real office map and calibrated destination poses.
 5. Connect the dashboard through a controlled local-network bridge and verify stop behavior.
-6. Document reproducible Raspberry Pi startup and deployment steps.
+6. Build and integrate an AI command layer that maps natural-language requests to approved, named destinations; keep motion execution constrained by verified navigation and safety checks.\n7. Document reproducible Raspberry Pi startup and deployment steps.
 
 ## Contributing
 
