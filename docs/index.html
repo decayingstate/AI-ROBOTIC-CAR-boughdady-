@@ -14,6 +14,7 @@
 <section class="hero"><h1>Send the robot<br>to an office.</h1><p>Choose a saved destination or type a request. This demo does not control a robot yet.</p></section>
 <section class="grid">
 <article class="card"><h2>Destination command</h2><div class="command"><input id="q" placeholder="Try: Go to Office A" aria-label="Destination command"><button class="btn" onclick="go()">Find destination</button></div><div id="msg" class="msg" aria-live="polite">Enter an office name to preview the command.</div><h2 style="margin-top:22px">Manual controller <span class="muted">(demo only)</span></h2>
+<button class="btn" onclick="connectBridge()">Connect to Pi</button>
 <div class="pad"><button onclick="drive('forward')">▲</button><div><button onclick="drive('left')">◀</button><button class="stop" onclick="drive('stop')">■ STOP</button><button onclick="drive('right')">▶</button></div><button onclick="drive('backward')">▼</button></div>
 <div id="driveMsg" class="muted">Controller is preview-only; no robot command is sent.</div>
 <h2 style="margin-top:22px">Saved destinations</h2><div id="destinations"></div></article>
@@ -33,7 +34,7 @@ function connectBridge(){
   ws.binaryType="arraybuffer";
   ws.onopen=()=>status.textContent="Connected; waiting for publish support.";
   ws.onerror=()=>status.textContent="Connection failed. Check Pi bridge and same Wi-Fi.";
-  ws.onclose=()=>{ready=false;status.textContent="Disconnected from Pi."};
+  ws.onclose=e=>{ready=false;status.textContent="Disconnected from Pi (code "+e.code+")."};
   ws.onmessage=e=>{if(typeof e.data!=="string")return;let m;try{m=JSON.parse(e.data)}catch{return}
    if(m.op==="serverInfo"){
     if(!(m.capabilities||[]).includes("clientPublish")){status.textContent="Bridge does not allow browser publishing.";return}
@@ -54,7 +55,7 @@ function publishTwist(a){
  new Uint8Array(out,5).set(new Uint8Array(b));ws.send(out);
 }
 function drive(action){publishTwist(action);document.getElementById("driveMsg").textContent=ready?"Sent "+action+" command.":"Connect to Pi first."}
-connectBridge();
+
 function go(){const q=document.getElementById("q").value.trim().toLowerCase();const p=places.find(x=>q.includes(x.toLowerCase()));document.getElementById("msg").textContent=p?"Demo preview: destination matched — "+p+". No command sent; robot is disconnected.":"I couldn't match that to a saved office. Try Office A, Office B, or Office C."}
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 </script></body></html>
